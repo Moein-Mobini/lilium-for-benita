@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100b16" />
+    <title>Pink Lily</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --cream: #f8eaf0;
+        --muted: #c5aebc;
+        --pink: #e99ab9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          #392033 0%,
+          #1b1422 45%,
+          #0b0910 100%
+        );
+        color: var(--cream);
+        font-family: Georgia, serif;
+      }
+      main {
+        height: 100dvh;
+        min-height: 500px;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        position: relative;
+        overflow: hidden;
+      }
+      header,
+      footer {
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-inline: 6vw;
+        font-family: Arial, sans-serif;
+      }
+      header {
+        padding-top: calc(18px + env(safe-area-inset-top, 0px));
+      }
+      .brand {
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        color: #f4dce7;
+      }
+      .kicker,
+      .note {
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: #c3a9ba;
+        text-transform: uppercase;
+      }
+      .stage {
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        outline: 0;
+      }
+      .copy {
+        position: absolute;
+        z-index: 2;
+        left: 7vw;
+        bottom: 7%;
+        pointer-events: none;
+        text-shadow: 0 3px 25px #09050c;
+        direction: ltr;
+      }
+      h1 {
+        font-size: clamp(42px, 10vw, 78px);
+        font-weight: 400;
+        line-height: 0.9;
+        letter-spacing: 0.02em;
+        margin: 0 0 12px;
+      }
+      .sub {
+        font:
+          10px Arial,
+          sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #f0b8ce;
+      }
+      .hint {
+        margin-top: 13px;
+        font:
+          8px Arial,
+          sans-serif;
+        letter-spacing: 0.2em;
+        color: #d4a9bd;
+      }
+      footer {
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      }
+      button {
+        min-height: 52px;
+        min-width: 180px;
+        padding: 0 24px;
+        border: 1px solid #d88eae;
+        background: #281725e8;
+        color: #fff0f6;
+        font:
+          10px Arial,
+          sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:active {
+        transform: scale(0.985);
+      }
+      .status {
+        position: absolute;
+        z-index: 2;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        font:
+          9px Arial,
+          sans-serif;
+        letter-spacing: 0.14em;
+        color: #e3c2d1;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .vignette {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        pointer-events: none;
+        box-shadow: inset 0 0 110px 20px #08060d;
+      }
+      @media (max-width: 650px) {
+        header {
+          padding-top: calc(14px + env(safe-area-inset-top, 0px));
+        }
+        .brand {
+          font-size: 9px;
+          letter-spacing: 0.22em;
+        }
+        .kicker {
+          font-size: 8px;
+          max-width: 130px;
+          text-align: right;
+        }
+        .copy {
+          left: 6vw;
+          bottom: 5%;
+        }
+        h1 {
+          font-size: clamp(42px, 12vw, 58px);
+        }
+        .sub {
+          font-size: 9px;
+          letter-spacing: 0.12em;
+        }
+        footer {
+          padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        }
+        .note {
+          display: none;
+        }
+        button {
+          width: 100%;
+          min-height: 54px;
+        }
+        .vignette {
+          box-shadow: inset 0 0 75px 12px #08060d;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand"></div>
+        <div class="kicker"></div>
+      </header>
+      <section
+        class="stage"
+        id="stage"
+        aria-label="مدل سه‌بعدی گل لیلیوم صورتی"
+      >
+        <div class="status" id="status">LOADING FLOWER</div>
+        <div class="copy">
+          <h1>برای بنیتام</h1>
+          <div class="sub">دوستتون دارم قندعسلم</div>
+          <div class="hint">امیدوارم که سالهای سال کنار هم باشیم و چیزی باعث نشه از هم جدا شیم.💗</div>
+        </div>
+        <div class="vignette"></div>
+      </section>
+      <footer>
+        <div class="note"></div>
+        <button id="bloom" disabled>Loading…</button>
+      </footer>
+    </main>
+    <script type="module">
+      import * as THREE from "three";
+
+      const stage = document.querySelector("#stage");
+      const button = document.querySelector("#bloom");
+      const status = document.querySelector("#status");
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x17101d, 8, 18);
+      // ریشه اصلی تمام اجزای دسته گل
+      const bouquetRoot = new THREE.Group();
+      scene.add(bouquetRoot);
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      stage.prepend(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xffe6f0, 0x26301f, 2.0));
+      const key = new THREE.DirectionalLight(0xffe4ee, 3.3);
+      key.position.set(-3.5, 6, 5);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xc16baf, 2.2);
+      rim.position.set(3, 2.5, -4);
+      scene.add(rim);
+      const fill = new THREE.PointLight(0xffb6d2, 18, 10);
+      fill.position.set(0, 2.6, 3);
+      scene.add(fill);
+      key.intensity = 2.5;
+      rim.intensity = 1.4;
+      const flower = new THREE.Group();
+      bouquetRoot.add(flower);
+      const bloomRig = new THREE.Group();
+      flower.add(bloomRig);
+
+      const petalRigs = [];
+      const stamenRigs = [];
+      const leafRigs = [];
+      const stemRigs = [];
+
+      let pistilRig;
+      let reproductiveCenter;
+      let opened = false,
+        target = 0,
+        progress = 0;
+      const smooth = (t) => t * t * (3 - 2 * t);
+      const mat = (color, roughness = 0.65, side = THREE.FrontSide) =>
+        new THREE.MeshStandardMaterial({ color, roughness, side });
+
+      const pinkOuter = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        roughness: 0.58,
+        metalness: 0,
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.7,
+        sheen: 0.4,
+        sheenColor: new THREE.Color(0xffc2d6),
+        side: THREE.DoubleSide,
+      });
+
+      const pinkInner = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        vertexColors: true,
+        roughness: 0.55,
+        metalness: 0,
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.7,
+        sheen: 0.45,
+        sheenColor: new THREE.Color(0xffc8dc),
+        side: THREE.DoubleSide,
+      });
+
+      const green = mat(0x315b3c, 0.8, THREE.DoubleSide);
+      const leafMat = mat(0x3e754b, 0.65, THREE.DoubleSide);
+      const gold = mat(0xd5a04d, 0.42);
+      const darkGold = mat(0x9a6636, 0.6);
+
+      // Parametric, curved lily tepal. Geometry is generated directly in Three.js;
+      // no external GLB, model file, or asset path can fail.
+
+      function makePetal(length = 2.15, width = 0.62, variant = 0) {
+        const rows = 64;
+        const cols = 32;
+
+        const positions = [];
+        const colors = [];
+        const uv = [];
+        const indices = [];
+
+        const baseColor = new THREE.Color(variant === 1 ? 0xffe5eb : 0xffe9ed);
+
+        const middleColor = new THREE.Color(
+          variant === 1 ? 0xf3a6bd : 0xf0a0b7,
+        );
+
+        const tipColor = new THREE.Color(variant === 1 ? 0xd87598 : 0xc9668c);
+
+        const edgeColor = new THREE.Color(0xffd5e1);
+        const veinColor = new THREE.Color(0xe58ba8);
+
+        for (let i = 0; i <= rows; i++) {
+          const t = i / rows;
+
+          const widthShape =
+            Math.pow(Math.sin(Math.PI * Math.pow(t, 0.83)), 0.58) *
+              (0.16 + 0.84 * t) +
+            0.025 * Math.pow(t, 12);
+
+          for (let j = 0; j <= cols; j++) {
+            const u = (j / cols) * 2 - 1;
+
+            // موج طبیعی لبه‌ها
+            const edgeWave =
+              Math.sin(t * 17 + u * 2.2) * Math.pow(Math.abs(u), 3) * 0.032;
+
+            // انحنای طولی و برگشت نوک گلبرگ
+            const longitudinal =
+              0.18 * Math.sin(t * Math.PI * 0.92) +
+              0.24 * t * t +
+              0.34 * Math.pow(Math.max(0, (t - 0.72) / 0.28), 2);
+
+            // انحنای ارگانیک و نامتقارن سطح گلبرگ
+            const cup =
+              0.16 * u * u * widthShape +
+              0.075 * (1 - u * u) * Math.sin(t * Math.PI);
+
+            // موج‌های بسیار ظریف روی بافت گلبرگ
+            const organicWave =
+              Math.sin(t * 9 + u * 3.5) * 0.009 +
+              Math.sin(t * 21 - u * 5) * 0.0035;
+
+            // چین‌های طولی ظریف
+            const folds =
+              Math.pow(Math.abs(u), 1.7) * Math.sin(t * 13 + u * 2) * 0.012;
+
+            const x = t * length;
+            const y = longitudinal + cup + organicWave + folds;
+            const z = u * width * widthShape + edgeWave;
+
+            positions.push(x, y, z);
+
+            // گرادیان نرم از مرکز روشن تا نوک صورتی
+            const color = baseColor.clone();
+
+            const tipFactor = smooth(t);
+            color.lerp(middleColor, tipFactor * 0.55);
+            color.lerp(tipColor, Math.pow(t, 2.2) * 0.58);
+
+            // لبه‌های روشن و لطیف
+            const edgeFactor = Math.pow(Math.abs(u), 2.4);
+            color.lerp(edgeColor, edgeFactor * 0.22);
+
+            // رگه‌های صورتی بسیار ظریف
+            const veinTint = Math.pow(Math.sin(t * 18 + u * 2), 2) * 0.045;
+
+            color.lerp(veinColor, veinTint * (1 - t * 0.3));
+
+            // روشنایی ملایم نزدیک پایه گلبرگ
+            const centerGlow =
+              Math.exp(-Math.pow(t / 0.2, 2)) * (1 - Math.pow(Math.abs(u), 2));
+
+            color.lerp(new THREE.Color(0xfff2f0), centerGlow * 0.2);
+
+            colors.push(color.r, color.g, color.b);
+            uv.push(t, j / cols);
+          }
+        }
+
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            const a = i * (cols + 1) + j;
+            const b = a + cols + 1;
+
+            indices.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        }
+
+        const geometry = new THREE.BufferGeometry();
+
+        geometry.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(positions, 3),
+        );
+
+        geometry.setAttribute(
+          "color",
+          new THREE.Float32BufferAttribute(colors, 3),
+        );
+
+        geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+
+        return geometry;
+      }
+
+      function addVein(parent, len, width = 0.62) {
+        const material = new THREE.MeshBasicMaterial({
+          color: 0xffd5e1,
+          transparent: true,
+          opacity: 0.25,
+          depthWrite: false,
+        });
+
+        function surface(t, u) {
+          const w =
+            Math.pow(Math.sin(Math.PI * Math.pow(t, 0.83)), 0.58) *
+              (0.16 + 0.84 * t) +
+            0.025 * Math.pow(t, 12);
+
+          const edgeWave =
+            Math.sin(t * 17 + u * 2.2) * Math.pow(Math.abs(u), 3) * 0.032;
+
+          const longitudinal =
+            0.18 * Math.sin(t * Math.PI * 0.92) +
+            0.24 * t * t +
+            0.34 * Math.pow(Math.max(0, (t - 0.72) / 0.28), 2);
+
+          const cup =
+            0.16 * u * u * w + 0.075 * (1 - u * u) * Math.sin(t * Math.PI);
+
+          const organicWave =
+            Math.sin(t * 9 + u * 3.5) * 0.009 +
+            Math.sin(t * 21 - u * 5) * 0.0035;
+
+          const folds =
+            Math.pow(Math.abs(u), 1.7) * Math.sin(t * 13 + u * 2) * 0.012;
+
+          return new THREE.Vector3(
+            t * len,
+            longitudinal + cup + organicWave + folds + 0.006,
+            u * width * w + edgeWave,
+          );
+        }
+        function createVein(coords, thickness) {
+          const points = coords.map(([t, u]) => surface(t, u));
+          const curve = new THREE.CatmullRomCurve3(points);
+
+          const mesh = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 32, thickness, 5, false),
+            material,
+          );
+
+          parent.add(mesh);
+        }
+
+        // رگبرگ مرکزی
+        createVein(
+          [
+            [0.06, 0],
+            [0.28, 0],
+            [0.5, 0],
+            [0.73, 0],
+            [0.94, 0],
+          ],
+          0.005,
+        );
+
+        // رگبرگ‌های فرعی با انشعاب طبیعی
+        for (let i = 0; i < 9; i++) {
+          const t = 0.13 + i * 0.075;
+          const end = Math.min(t + 0.28, 0.93);
+
+          for (const side of [-1, 1]) {
+            // رگبرگ اصلی فرعی
+            createVein(
+              [
+                [t, 0],
+                [t + 0.07, side * 0.13],
+                [t + 0.17, side * 0.3],
+                [end, side * 0.52],
+              ],
+              0.0015,
+            );
+
+            // انشعاب کوچک از رگبرگ
+            createVein(
+              [
+                [t + 0.09, side * 0.2],
+                [t + 0.16, side * 0.32],
+                [Math.min(t + 0.23, 0.94), side * 0.4],
+              ],
+              0.001,
+            );
+          }
+        }
+      }
+
+      function addPetalSpeckles(parent, len, width, seed = 0) {
+        const spotMaterial = new THREE.MeshBasicMaterial({
+          color: 0xa94e72,
+          transparent: true,
+          opacity: 0.68,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        });
+
+        const count = 15;
+
+        for (let k = 0; k < count; k++) {
+          // Deterministic distribution, concentrated near the flower center
+          const a = (k * 37 + seed * 19) % 101;
+          const b = (k * 61 + seed * 31) % 97;
+
+          const t = 0.12 + (a / 101) * 0.27;
+          const u = (b / 97) * 1.5 - 0.75;
+
+          const w =
+            Math.pow(Math.sin(Math.PI * Math.pow(t, 0.83)), 0.72) *
+            (0.12 + 0.88 * t);
+
+          const edgeWave =
+            Math.sin(t * 17 + u * 2.2) * Math.pow(Math.abs(u), 3) * 0.032;
+
+          const longitudinal =
+            0.18 * Math.sin(t * Math.PI * 0.92) +
+            0.24 * t * t +
+            0.34 * Math.pow(Math.max(0, (t - 0.72) / 0.28), 2);
+
+          const cup =
+            0.12 * u * u * w + 0.055 * (1 - u * u) * Math.sin(t * Math.PI);
+
+          const dot = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 8, 6),
+            spotMaterial,
+          );
+
+          const size = 0.008 + (k % 3) * 0.002;
+
+          dot.scale.set(size, 0.003, size * 0.72);
+
+          dot.position.set(
+            t * len,
+            longitudinal + cup + 0.006,
+            u * width * w + edgeWave,
+          );
+
+          parent.add(dot);
+        }
+      }
+
+      function buildBloom() {
+        // Six alternating tepals, three slightly narrower inner tepals.
+        for (let i = 0; i < 6; i++) {
+          // Separate radial placement from the opening hinge.
+          const radialRig = new THREE.Group();
+          radialRig.rotation.y = (i * Math.PI) / 3 + Math.PI / 6;
+
+          const hingeRig = new THREE.Group();
+          radialRig.add(hingeRig);
+
+          const inner = i % 2 === 1;
+          const length = inner ? 1.9 : 2.25;
+          const geometry = makePetal(
+            length,
+            inner ? 0.52 : 0.66,
+            inner ? 1 : 0,
+          );
+          const mesh = new THREE.Mesh(geometry, inner ? pinkInner : pinkOuter);
+
+          hingeRig.add(mesh);
+          // لبه ضخیم و ظریف گلبرگ
+          const edgeGeometry = geometry.clone();
+
+          const edgeMaterial = new THREE.MeshStandardMaterial({
+            color: 0xe9a8bd,
+            roughness: 0.72,
+            metalness: 0,
+            side: THREE.BackSide,
+          });
+
+          const underside = new THREE.Mesh(edgeGeometry, edgeMaterial);
+          underside.scale.set(0.998, 0.94, 0.998);
+          underside.position.y = -0.009;
+
+          hingeRig.add(underside);
+          addVein(hingeRig, length, inner ? 0.52 : 0.66);
+
+          if (inner) {
+            const speckleMaterial = new THREE.MeshStandardMaterial({
+              color: 0x963e62,
+              roughness: 0.9,
+              side: THREE.DoubleSide,
+            });
+
+            const speckleLight = new THREE.Color(0xc66b8b);
+
+            for (let k = 0; k < 48; k++) {
+              const seed = k * 127.1 + i * 311.7;
+
+              const random = (n) => {
+                const x = Math.sin(seed + n * 78.233) * 43758.5453;
+                return x - Math.floor(x);
+              };
+
+              // تمرکز لکه‌ها نزدیک مرکز گل
+              const t = 0.09 + random(1) * 0.36;
+              const u = (random(2) * 2 - 1) * 0.72;
+
+              const w =
+                Math.pow(Math.sin(Math.PI * Math.pow(t, 0.83)), 0.72) *
+                (0.12 + 0.88 * t);
+
+              const edgeWave =
+                Math.sin(t * 17 + u * 2.2) * Math.pow(Math.abs(u), 3) * 0.032;
+
+              const longitudinal =
+                0.18 * Math.sin(t * Math.PI * 0.92) +
+                0.24 * t * t +
+                0.34 * Math.pow(Math.max(0, (t - 0.72) / 0.28), 2);
+
+              const cup =
+                0.16 * u * u * w + 0.075 * (1 - u * u) * Math.sin(t * Math.PI);
+
+              const organicWave =
+                Math.sin(t * 9 + u * 3.5) * 0.009 +
+                Math.sin(t * 21 - u * 5) * 0.0035;
+
+              const folds =
+                Math.pow(Math.abs(u), 1.7) * Math.sin(t * 13 + u * 2) * 0.012;
+
+              const size = 0.006 + random(3) * 0.012;
+
+              const dot = new THREE.Mesh(
+                new THREE.SphereGeometry(1, 8, 6),
+                speckleMaterial,
+              );
+
+              dot.scale.set(
+                size * (0.7 + random(4) * 0.8),
+                0.002,
+                size * (0.45 + random(5) * 0.7),
+              );
+
+              dot.position.set(
+                t * length,
+                longitudinal + cup + organicWave + folds + 0.008,
+                u * (inner ? 0.52 : 0.66) * w + edgeWave,
+              );
+
+              dot.rotation.x = random(6) * 0.25;
+              dot.rotation.y = random(7) * 0.3;
+
+              hingeRig.add(dot);
+            }
+          }
+
+          bloomRig.add(radialRig);
+
+          const closed = THREE.MathUtils.degToRad(72 + (i % 2) * -4);
+          const open = THREE.MathUtils.degToRad(18 + (i % 2) * 2);
+
+          hingeRig.rotation.z = closed;
+          petalRigs.push({ rig: hingeRig, closed, open, delay: i * 0.045 });
+        }
+        // Central pistil and six stamens.
+
+        // =====================================================
+        // LILY REPRODUCTIVE CENTER
+        // =====================================================
+
+        reproductiveCenter = new THREE.Group();
+        reproductiveCenter.position.set(0, 0.02, 0);
+        bloomRig.add(reproductiveCenter);
+
+        // Central pistil: taller than the six stamens.
+        pistilRig = new THREE.Group();
+        reproductiveCenter.add(pistilRig);
+
+        const pistilCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0.008, 0.25, 0),
+          new THREE.Vector3(0.018, 0.52, 0),
+          new THREE.Vector3(0.025, 0.76, 0),
+          new THREE.Vector3(0.035, 0.88, 0),
+        ]);
+
+        const pistilStem = new THREE.Mesh(
+          new THREE.TubeGeometry(pistilCurve, 32, 0.025, 10, false),
+          mat(0x77934e, 0.55),
+        );
+        pistilRig.add(pistilStem);
+
+        // Three-lobed stigma at the top.
+        const stigma = new THREE.Group();
+        stigma.position.set(0.035, 0.91, 0);
+        pistilRig.add(stigma);
+
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3;
+
+          const lobe = new THREE.Mesh(
+            new THREE.SphereGeometry(0.072, 24, 18),
+            mat(0xc18a91, 0.58),
+          );
+
+          lobe.position.set(Math.cos(a) * 0.042, 0.025, Math.sin(a) * 0.042);
+
+          lobe.scale.set(1, 0.8, 1);
+          stigma.add(lobe);
+        }
+
+        // Six shorter stamens arranged around the pistil.
+
+        // Six naturally curved lily stamens
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 + Math.PI / 6;
+
+          const rig = new THREE.Group();
+
+          const radius = 0.13 + (i % 3) * 0.018;
+
+          rig.position.set(Math.cos(a) * radius, 0.015, Math.sin(a) * radius);
+
+          // Slightly different height and outward inclination
+          const height = 0.66 + (i % 3) * 0.045;
+
+          const outward = 0.11 + (i % 3) * 0.035;
+          const bend = Math.sin(i * 2.1) * 0.035;
+
+          const direction = new THREE.Vector3(
+            Math.cos(a) * outward,
+            height,
+            Math.sin(a) * outward,
+          ).normalize();
+
+          // Curved filament
+          const points = [
+            new THREE.Vector3(0, 0, 0),
+
+            new THREE.Vector3(
+              direction.x * 0.24 - Math.sin(a) * 0.025 + bend,
+              height * 0.32,
+              direction.z * 0.24 + Math.cos(a) * 0.025 + bend * 0.5,
+            ),
+
+            new THREE.Vector3(
+              direction.x * 0.62,
+              height * 0.68,
+              direction.z * 0.62,
+            ),
+
+            new THREE.Vector3(direction.x, height, direction.z),
+          ];
+
+          const curve = new THREE.CatmullRomCurve3(points);
+
+          const filament = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 32, 0.014, 8, false),
+            mat(0xa6a15c, 0.72),
+          );
+
+          rig.add(filament);
+
+          // Elongated, slightly curved golden anther
+          const anther = new THREE.Group();
+
+          const body = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.032, 0.24, 8, 16),
+            mat(0xc58b36, 0.58),
+          );
+
+          body.rotation.z = 0.12;
+          anther.add(body);
+
+          // Small pollen details on the anther surface
+          const pollenMat = mat(0xe4b65d, 0.8);
+
+          for (let k = 0; k < 9; k++) {
+            const dot = new THREE.Mesh(
+              new THREE.SphereGeometry(0.009, 7, 6),
+              pollenMat,
+            );
+
+            const angle = k * 2.399;
+            const spread = 0.018 + (k % 3) * 0.006;
+
+            dot.position.set(
+              Math.cos(angle) * spread,
+              -0.1 + k * 0.025,
+              Math.sin(angle) * spread,
+            );
+
+            anther.add(dot);
+          }
+
+          // Place the anther precisely at the filament tip
+          const filamentTip = new THREE.Vector3(
+            direction.x,
+            height,
+            direction.z,
+          );
+
+          anther.position.copy(
+            filamentTip.add(direction.clone().multiplyScalar(0.1)),
+          );
+
+          // Orient the anther along its filament
+          anther.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            direction,
+          );
+
+          rig.add(anther);
+          reproductiveCenter.add(rig);
+
+          stamenRigs.push({
+            rig,
+            anther,
+            baseZ: 0,
+            baseX: 0,
+            baseAntherZ: 0,
+            baseAntherX: 0,
+            phase: i * 1.05,
+          });
+        }
+
+        // Natural tapered flower receptacle
+        const calyxProfile = [
+          new THREE.Vector2(0.035, -0.34),
+          new THREE.Vector2(0.065, -0.27),
+          new THREE.Vector2(0.095, -0.17),
+          new THREE.Vector2(0.145, -0.09),
+          new THREE.Vector2(0.19, -0.035),
+          new THREE.Vector2(0.18, 0.015),
+          new THREE.Vector2(0.14, 0.065),
+          new THREE.Vector2(0.09, 0.085),
+          new THREE.Vector2(0, 0.085),
+        ];
+
+        const calyxGeometry = new THREE.LatheGeometry(calyxProfile, 32);
+
+        const calyxMaterial = new THREE.MeshStandardMaterial({
+          color: 0x426d43,
+          roughness: 0.82,
+          side: THREE.DoubleSide,
+        });
+
+        const calyx = new THREE.Mesh(calyxGeometry, calyxMaterial);
+        bloomRig.add(calyx);
+      }
+
+      function makeLeaf(length, width) {
+        const g = new THREE.BufferGeometry(),
+          p = [],
+          uv = [],
+          idx = [];
+        const rows = 24,
+          cols = 12;
+        for (let i = 0; i <= rows; i++) {
+          const t = i / rows,
+            w = Math.sin(Math.PI * t) * width * (0.18 + 0.82 * t);
+          for (let j = 0; j <= cols; j++) {
+            const u = (j / cols) * 2 - 1;
+            p.push(
+              t * length,
+              0.16 * Math.sin(t * Math.PI) +
+                0.19 * t +
+                Math.abs(u) * 0.16 * Math.sin(t * Math.PI),
+              u * w,
+            );
+            uv.push(t, j / cols);
+          }
+        }
+        for (let i = 0; i < rows; i++)
+          for (let j = 0; j < cols; j++) {
+            const a = i * (cols + 1) + j,
+              b = a + cols + 1;
+            idx.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      }
+
+      function buildStemAndLeaves() {
+        const stemCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.25, 0),
+          new THREE.Vector3(0.025, -0.65, 0.015),
+          new THREE.Vector3(-0.035, -1.55, 0.025),
+          new THREE.Vector3(0.015, -2.25, 0.01),
+          new THREE.Vector3(0.08, -3.0, 0),
+        ]);
+
+        const stem = new THREE.Mesh(
+          new THREE.TubeGeometry(stemCurve, 48, 0.055, 10, false),
+          green,
+        );
+
+        flower.add(stem);
+        stemRigs.push(stem);
+        
+        // Tiny unopened side bud for a bouquet-like botanical silhouette.
+
+        // Natural unopened side lily bud.
+        const bud = new THREE.Group();
+
+        bud.position.set(0.28, -0.68, -0.05);
+        bud.rotation.z = -0.38;
+        flower.add(bud);
+
+        // Curved supporting stem.
+        const budStemCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.02, -0.55, 0),
+          new THREE.Vector3(0.02, -0.35, 0),
+          new THREE.Vector3(0.1, -0.12, 0),
+          new THREE.Vector3(0.08, 0.02, 0),
+        ]);
+
+        const budStem = new THREE.Mesh(
+          new THREE.TubeGeometry(budStemCurve, 20, 0.022, 8, false),
+          green,
+        );
+        bud.add(budStem);
+
+        // Pointed bud geometry using a lathe profile.
+        const budProfile = [
+          new THREE.Vector2(0.025, -0.08),
+          new THREE.Vector2(0.1, 0.0),
+          new THREE.Vector2(0.16, 0.16),
+          new THREE.Vector2(0.17, 0.34),
+          new THREE.Vector2(0.13, 0.53),
+          new THREE.Vector2(0.075, 0.69),
+          new THREE.Vector2(0.018, 0.82),
+          new THREE.Vector2(0, 0.88),
+        ];
+
+        const budGeometry = new THREE.LatheGeometry(budProfile, 24);
+
+        const budShape = new THREE.Mesh(
+          budGeometry,
+          mat(0xd982a5, 0.45, THREE.DoubleSide),
+        );
+
+        bud.add(budShape);
+
+        // Three green sepals around the base of the bud.
+        for (let i = 0; i < 3; i++) {
+          const sepal = new THREE.Mesh(makeLeaf(0.43, 0.075), green);
+
+          sepal.position.y = -0.02;
+          sepal.rotation.y = (i * Math.PI * 2) / 3;
+          sepal.rotation.z = -0.15;
+
+          bud.add(sepal);
+        }
+      }
+
+      buildStemAndLeaves();
+      buildBloom();
+
+      // ساخت دسته‌گل پنج‌شاخه
+      flower.userData.baseRotY = 0;
+      flower.userData.baseRotX = -0.025;
+
+      const bouquetFlowers = [flower];
+
+      // ذخیره اجزای گل اصلی قبل از ساخت کپی‌ها
+      const originalPetals = [...petalRigs];
+      const originalStamens = [...stamenRigs];
+      const originalLeaves = [...leafRigs];
+      const originalStems = [...stemRigs];
+
+      const bouquetPositions = [
+        // گل سمت چپ
+        { x: -1.05, y: -0.05, z: 0.35, scale: 0.78, rot: -0.28, tilt: 0.045 },
+
+        // گل سمت راست
+        { x: 1.05, y: 0.02, z: 0.3, scale: 0.82, rot: 0.25, tilt: -0.035 },
+
+        // گل عقب سمت چپ
+        { x: -0.72, y: 0.42, z: -0.75, scale: 0.72, rot: -0.48, tilt: 0.07 },
+
+        // گل عقب سمت راست
+        { x: 0.72, y: 0.48, z: -0.8, scale: 0.75, rot: 0.42, tilt: -0.055 },
+      ];
+
+      function mapClonedObjects(original, cloned, map) {
+        map.set(original, cloned);
+
+        for (let i = 0; i < original.children.length; i++) {
+          mapClonedObjects(original.children[i], cloned.children[i], map);
+        }
+      }
+
+      for (const config of bouquetPositions) {
+        const clone = flower.clone(true);
+        const objectMap = new Map();
+
+        mapClonedObjects(flower, clone, objectMap);
+
+        clone.position.set(config.x, -0.2 + config.y, config.z);
+
+        clone.scale.setScalar(config.scale);
+        clone.rotation.y = config.rot;
+        clone.rotation.x = config.tilt;
+        // جمع شدن تدریجی ساقه به سمت مرکز دسته گل
+        // اتصال طبیعی ساقه‌های گل‌های فرعی به مرکز دسته
+        for (const originalStem of originalStems) {
+          const clonedStem = objectMap.get(originalStem);
+
+          clonedStem.geometry = clonedStem.geometry.clone();
+
+          const positions = clonedStem.geometry.attributes.position;
+
+          for (let i = 0; i < positions.count; i++) {
+            const y = positions.getY(i);
+
+            // میزان جمع شدن ساقه در طول مسیر
+            const t = THREE.MathUtils.clamp((0.25 - y) / 3.6, 0, 1);
+
+            // جمع شدن تدریجی و نرم
+            const gather = smooth(t);
+
+            const localX = positions.getX(i);
+            const localZ = positions.getZ(i);
+
+            // انتقال ساقه به سمت مرکز دسته
+            positions.setX(i, localX - (config.x / config.scale) * gather);
+
+            positions.setZ(i, localZ - (config.z / config.scale) * gather);
+          }
+
+          positions.needsUpdate = true;
+          clonedStem.geometry.computeVertexNormals();
+        }
+        clone.userData.baseRotY = config.rot;
+        clone.userData.baseRotX = config.tilt;
+
+        bouquetRoot.add(clone);
+        bouquetFlowers.push(clone);
+
+        // گلبرگ‌ها
+        for (const p of originalPetals) {
+          petalRigs.push({
+            rig: objectMap.get(p.rig),
+            closed: p.closed,
+            open: p.open,
+            delay: p.delay,
+          });
+        }
+
+        // پرچم‌ها
+        for (const s of originalStamens) {
+          stamenRigs.push({
+            rig: objectMap.get(s.rig),
+            anther: objectMap.get(s.anther),
+            baseZ: 0,
+            baseX: 0,
+            baseAntherZ: 0,
+            baseAntherX: 0,
+            phase: s.phase,
+          });
+        }
+
+        // برگ‌ها
+        for (const leaf of originalLeaves) {
+          leafRigs.push({
+            rig: objectMap.get(leaf.rig),
+            phase: leaf.phase,
+            baseZ: leaf.baseZ,
+          });
+        }
+      }
+
+      // ======================================
+      // LUXURY LILY BOUQUET WRAPPER
+      // ======================================
+
+      const bouquetWrap = new THREE.Group();
+      bouquetRoot.add(bouquetWrap);
+
+      // کاغذ اصلی دور دسته‌گل
+      const paperMaterial = new THREE.MeshStandardMaterial({
+        color: 0xe9c9c7,
+        roughness: 0.82,
+        side: THREE.DoubleSide,
+      });
+
+      const paperGeometry = new THREE.CylinderGeometry(1.48, 0.08, 3, 64, 1, true);
+
+      const mainPaper = new THREE.Mesh(paperGeometry, paperMaterial);
+      mainPaper.position.set(0, -1.775, 0);
+      bouquetWrap.add(mainPaper);
+
+      // لبه‌های برجسته و نامتقارن کاغذ بسته‌بندی
+      const foldMaterial = new THREE.MeshStandardMaterial({
+        color: 0xf3d9d5,
+        roughness: 0.88,
+        side: THREE.DoubleSide,
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const fold = new THREE.Mesh(
+          new THREE.ConeGeometry(0.92, 2.45, 3, 1, true),
+          foldMaterial,
+        );
+
+        fold.position.set(
+          Math.sin(i * 2.1) * 0.2,
+          -1.98,
+          Math.cos(i * 2.1) * 0.2,
+        );
+
+        fold.rotation.y = i * 2.1;
+        fold.rotation.z = (i - 1) * 0.09;
+
+        bouquetWrap.add(fold);
+      }
+      // روبان دور ساقه‌ها
+      const ribbonMaterial = new THREE.MeshStandardMaterial({
+        color: 0x852f45,
+        roughness: 0.42,
+        metalness: 0.08,
+      });
+
+      const ribbon = new THREE.Mesh(
+        new THREE.TorusGeometry(0.34, 0.035, 12, 64),
+        ribbonMaterial,
+      );
+
+      ribbon.position.set(0, -2.72, 0);
+      ribbon.rotation.x = Math.PI / 2;
+      bouquetWrap.add(ribbon);
+
+      // گره روبان
+      const bow = new THREE.Group();
+      bow.position.set(0, -2.72, 0.34);
+
+      bouquetWrap.add(bow);
+
+      const bowLoopGeometry = new THREE.SphereGeometry(0.16, 20, 14);
+
+      const leftLoop = new THREE.Mesh(bowLoopGeometry, ribbonMaterial);
+      leftLoop.scale.set(1.25, 0.65, 0.35);
+      leftLoop.position.x = -0.2;
+      leftLoop.rotation.z = -0.4;
+      bow.add(leftLoop);
+
+      const rightLoop = new THREE.Mesh(bowLoopGeometry, ribbonMaterial);
+      rightLoop.scale.set(1.25, 0.65, 0.35);
+      rightLoop.position.x = 0.2;
+      rightLoop.rotation.z = 0.4;
+      bow.add(rightLoop);
+
+      const bowCenter = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 16, 12),
+        ribbonMaterial,
+      );
+      bow.add(bowCenter);
+
+      flower.position.y = -0.2;
+      camera.position.set(0, 1.0, 9.4);
+      camera.lookAt(0, -0.55, 0);
+
+      function resize() {
+        const w = stage.clientWidth,
+          h = stage.clientHeight;
+        camera.aspect = w / Math.max(h, 1);
+        camera.fov = w < 650 ? 39 : 34;
+        camera.position.z = w < 650 ? 14.5 : 12.8;
+        camera.position.y = w < 650 ? 1.05 : 1.15;
+        camera.lookAt(0, -0.55, 0);
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      new ResizeObserver(resize).observe(stage);
+      window.addEventListener("orientationchange", resize);
+      resize();
+
+      button.disabled = false;
+      button.textContent = "Open the lily";
+      button.addEventListener("click", () => {
+        opened = !opened;
+        target = opened ? 1 : 0;
+        button.textContent = opened ? "Close the lily" : "Open the lily";
+      });
+
+      let dragging = false,
+        lastX = 0,
+        lastY = 0,
+        rotY = 0,
+        rotX = 0;
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        renderer.domElement.setPointerCapture(e.pointerId);
+      });
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.008;
+        rotX = THREE.MathUtils.clamp(
+          rotX + (e.clientY - lastY) * 0.004,
+          -0.45,
+          0.45,
+        );
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      function stopDrag() {
+        dragging = false;
+      }
+      renderer.domElement.addEventListener("pointerup", stopDrag);
+      renderer.domElement.addEventListener("pointercancel", stopDrag);
+      renderer.domElement.addEventListener("lostpointercapture", stopDrag);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.04);
+        progress = THREE.MathUtils.damp(progress, target, 1.35, dt);
+        // مرکز گل هم‌زمان با باز شدن گل نمایان می‌شود
+        const centerReveal = 0.035 + smooth(progress) * 0.965;
+
+        reproductiveCenter.scale.setScalar(centerReveal);
+        for (const p of petalRigs) {
+          const t = THREE.MathUtils.clamp(progress * 1.35 - p.delay, 0, 1);
+          p.rig.rotation.z = THREE.MathUtils.lerp(p.closed, p.open, smooth(t));
+        }
+
+        // Gentle movement of the inner flower parts.
+
+        const time = clock.elapsedTime;
+
+        // Very subtle pistil movement.
+        const pistilSway = 0.008 + progress * 0.012;
+
+        pistilRig.rotation.z = Math.sin(time * 0.85) * pistilSway;
+
+        pistilRig.rotation.x = Math.cos(time * 0.75) * pistilSway;
+
+        // Independent gentle stamen movement.
+
+        const stamenSway = 0.009 + progress * 0.014;
+
+        for (const s of stamenRigs) {
+          const wave = time * 0.85 + s.phase;
+
+          // حرکت ملایم رشته پرچم
+          s.rig.rotation.z = Math.sin(wave) * stamenSway;
+          s.rig.rotation.x = Math.cos(time * 0.72 + s.phase) * stamenSway;
+
+          // نوسان مستقل و ظریف بساک
+          const antherSway = 0.018 + progress * 0.012;
+
+          s.anther.rotation.z =
+            s.baseAntherZ + Math.sin(wave * 1.25 + 0.4) * antherSway;
+
+          s.anther.rotation.x =
+            s.baseAntherX + Math.cos(wave * 1.1 + 0.7) * antherSway;
+        }
+        for (const leaf of leafRigs) {
+          leaf.rig.rotation.z =
+            leaf.baseZ + Math.sin(time * 0.55 + leaf.phase) * 0.008;
+
+          leaf.rig.rotation.x = Math.cos(time * 0.45 + leaf.phase) * 0.006;
+        }
+        // چرخش یکپارچه کل دسته گل
+        bouquetRoot.rotation.y = THREE.MathUtils.damp(
+          bouquetRoot.rotation.y,
+          rotY,
+          dragging ? 12 : 5,
+          dt,
+        );
+
+        bouquetRoot.rotation.x = THREE.MathUtils.damp(
+          bouquetRoot.rotation.x,
+          rotX,
+          5,
+          dt,
+        );
+
+        // حفظ زاویه طبیعی هر گل
+        for (const bouquetFlower of bouquetFlowers) {
+          bouquetFlower.rotation.y = bouquetFlower.userData.baseRotY || 0;
+          bouquetFlower.rotation.x = bouquetFlower.userData.baseRotX || 0;
+        }
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
